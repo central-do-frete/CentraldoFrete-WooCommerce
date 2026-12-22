@@ -89,6 +89,12 @@ class Cdfrete_Cache {
 		);
 	}
 
+	/**
+	 * Drop the rates WooCommerce keeps in customer sessions, once per plugin version.
+	 *
+	 * `VERSION` does not reach them: see `Cdfrete_Shipping_Method::flush_shipping_rate_cache()`.
+	 * Called on load because a plugin update does not fire the activation hook.
+	 */
 	public static function expire_session_rates_once( string $plugin_version ): void {
 		if ( get_option( self::RATES_VERSION_OPTION ) === $plugin_version ) {
 			return;

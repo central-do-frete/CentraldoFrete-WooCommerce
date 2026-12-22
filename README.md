@@ -100,7 +100,8 @@ A seção **Restrição por classe de entrega** só aparece se a loja já tiver 
 
 - Cada produto pode ter um **Tipo de Carga** específico (na aba Envio do produto)
 - Produtos sem tipo de carga usam o padrão configurado no plugin
-- Certifique-se de que os produtos têm peso e dimensões cadastrados
+- Certifique-se de que os produtos têm peso e dimensões cadastrados, nas unidades configuradas no WooCommerce: o plugin converte para kg e cm
+- As dimensões padrão do método são sempre em kg e cm
 
 ## Estrutura de arquivos
 
@@ -111,6 +112,7 @@ central-do-frete/
 │   ├── class-cdfrete-loader.php          # Carregamento e hooks
 │   ├── class-cdfrete-shipping-method.php # Método de envio WooCommerce
 │   ├── class-cdfrete-shipping-class-rule.php # Regra de classe de entrega
+│   ├── class-cdfrete-volumes.php         # Volumes da cotação, em cm e kg
 │   ├── class-cdfrete-api-client.php      # Cliente da API
 │   ├── class-cdfrete-cache.php           # Sistema de cache
 │   ├── class-cdfrete-product-fields.php  # Campos no produto
@@ -172,7 +174,7 @@ Os logs incluem:
 ## Testes
 
 Os testes rodam em PHPUnit sem carregar o WordPress nem o WooCommerce.
-Além da regra de classe de entrega, cobrem a origem das cotações, a chave de cache, o estado derivado do CEP, a instância que responde por cada área de entrega e as mensagens mostradas quando não há cotação.
+Além da regra de classe de entrega, cobrem os volumes e a conversão de unidades, a origem das cotações, a chave de cache, a expiração das cotações guardadas na sessão, o estado derivado do CEP, a instância que responde por cada área de entrega e as mensagens mostradas quando não há cotação.
 
 ```bash
 composer install
