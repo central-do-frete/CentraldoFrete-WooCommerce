@@ -170,7 +170,7 @@ Os logs incluem:
 ## Testes
 
 Os testes rodam em PHPUnit sem carregar o WordPress nem o WooCommerce.
-Além da regra de classe de entrega, cobrem a origem das cotações, a chave de cache, o estado derivado do CEP, a instância que responde por cada área de entrega e as mensagens mostradas quando não há cotação.
+Além da regra de classe de entrega, cobrem a origem das cotações, a chave de cache, o estado derivado do CEP, a instância que responde por cada área de entrega, as mensagens mostradas quando não há cotação, a conferência de versão antes de publicar e a lista de arquivos distribuídos.
 
 ```bash
 composer install
@@ -190,7 +190,8 @@ docker run --rm -v "$PWD":/app -w /app php:7.4-fpm-alpine php vendor/bin/phpunit
 Suba a versão no cabeçalho e em `CDFRETE_VERSION` (`woo-central-do-frete.php`) e o
 `Stable tag` do `readme.txt`, faça o merge e envie uma tag git com o mesmo número, sem `v`
 (`git tag 3.4.0 && git push origin 3.4.0`). O workflow **Publish to WordPress.org** roda os
-testes, confere que os quatro números batem e publica no SVN.
+testes e o padrão de código, confere que os quatro números batem e que a versão ainda não existe
+no diretório, e publica no SVN. A tag de uma versão já publicada falha: suba um número novo.
 
 - Precisa do segredo `SVN_PASSWORD` no repositório: a senha de SVN da conta `centraldofrete`,
   gerada no perfil do WordPress.org. Se outra conta publicar, defina a variável `SVN_USERNAME`.
