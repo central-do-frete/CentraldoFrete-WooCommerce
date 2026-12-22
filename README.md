@@ -138,9 +138,7 @@ que é irmã de `trunk/` e `tags/`, não a pasta `assets/` que existe dentro do 
 ├── icon.svg              # versão vetorial
 ├── banner-772x250.png    # cabeçalho da ficha
 ├── banner-1544x500.png   # cabeçalho em alta densidade
-├── screenshot-1.png      # conexão e exibição
-├── screenshot-2.png      # restrição por classe de entrega
-└── screenshot-3.png      # calculador na página do produto
+└── screenshot-N.png      # screenshots, numeradas na ordem das legendas
 ```
 
 As legendas das screenshots vivem na seção `== Screenshots ==` do `readme.txt`, na ordem
