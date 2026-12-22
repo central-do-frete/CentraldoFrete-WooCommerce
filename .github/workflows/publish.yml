@@ -1,0 +1,59 @@
+name: Publish to WordPress.org
+
+# A version tag (3.4.0, no "v") publishes. A manual run is always a dry run: it shows what
+# Subversion would receive and commits nothing.
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-org
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: ${{ github.event_name == 'push' && 'Publish' || 'Dry run' }}
+    needs: checks
+    runs-on: ubuntu-latest
+    env:
+      SLUG: central-do-frete
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Check the version
+        run: |
+          tag=''
+          if [ "$GITHUB_EVENT_NAME" = push ]; then tag="$GITHUB_REF_NAME"; fi
+          version="$(php .github/release-version.php "$tag")"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          # The deploy action skips a published version and still succeeds. A tag must not.
+          if [ -n "$tag" ] && curl -sfo /dev/null "https://plugins.svn.wordpress.org/$SLUG/tags/$version/"; then
+            echo "::error::$version is already published. Release a new version instead."
+            exit 1
+          fi
+
+      # The action refuses to start without credentials, and a dry run never uses them.
+      - name: Dry run
+        if: github.event_name == 'workflow_dispatch'
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        with:
+          dry-run: true
+        env:
+          SVN_USERNAME: dry-run
+          SVN_PASSWORD: dry-run
+
+      - name: Publish
+        if: github.event_name == 'push'
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        env:
+          SVN_USERNAME: ${{ vars.SVN_USERNAME || 'centraldofrete' }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}

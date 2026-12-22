@@ -177,6 +177,7 @@ Além da regra de classe de entrega, cobrem a origem das cotações, a chave de 
 ```bash
 composer install
 composer test
+composer lint   # padrão de código do WordPress (phpcs.xml.dist)
 ```
 
 Sem PHP na máquina, dá para rodar em container:
@@ -185,6 +186,18 @@ Sem PHP na máquina, dá para rodar em container:
 docker run --rm -v "$PWD":/app -w /app composer:2 install
 docker run --rm -v "$PWD":/app -w /app php:7.4-fpm-alpine php vendor/bin/phpunit
 ```
+
+## Publicação
+
+Suba a versão no cabeçalho e em `CDFRETE_VERSION` (`woo-central-do-frete.php`) e o
+`Stable tag` do `readme.txt`, faça o merge e envie uma tag git com o mesmo número, sem `v`
+(`git tag 3.4.0 && git push origin 3.4.0`). O workflow **Publish to WordPress.org** roda os
+testes, confere que os quatro números batem e publica no SVN.
+
+- Precisa do segredo `SVN_PASSWORD` no repositório: a senha de SVN da conta `centraldofrete`,
+  gerada no perfil do WordPress.org. Se outra conta publicar, defina a variável `SVN_USERNAME`.
+- Para ensaiar sem publicar, rode o workflow à mão em **Actions > Publish to WordPress.org >
+  Run workflow**. A execução manual nunca faz commit no SVN.
 
 ## Changelog
 
