@@ -8,10 +8,10 @@ This file is the project's committed home for project-intrinsic agent knowledge:
 
 `composer test` (phpunit 9). The tests never load WordPress or WooCommerce: `tests/bootstrap.php`
 pulls in the files under test plus `tests/wp-stubs.php`, which holds the handful of WordPress
-symbols they touch and a bare `WC_Shipping_Method` that exists only so the shipping method file
-can be loaded.
-This is why anything worth testing is extracted as a static free of WordPress calls, next to the
-method that uses it - see the note at the top of `includes/class-cdfrete-shipping-class-rule.php`.
+and WooCommerce symbols they touch and a bare `WC_Shipping_Method` that exists only so the
+shipping method file can be loaded.
+This is why anything worth testing is extracted as a static whose only outside calls, if any,
+are the stubbed ones - see the note at the top of `includes/class-cdfrete-shipping-class-rule.php`.
 
 ## Release
 

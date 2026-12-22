@@ -54,3 +54,61 @@ if ( ! class_exists( 'WC_Shipping_Method' ) ) {
 		}
 	}
 }
+
+/**
+ * The unit conversions copy WooCommerce's `wc-formatting-functions.php`, factors included, so
+ * the volume tests read the numbers a store would send. Only the store unit option is faked:
+ * a test sets it in `$GLOBALS['cdfrete_test_options']`.
+ */
+if ( ! function_exists( 'get_option' ) ) {
+	function get_option( $option, $default_value = false ) {
+		return $GLOBALS['cdfrete_test_options'][ $option ] ?? $default_value;
+	}
+}
+
+if ( ! function_exists( 'update_option' ) ) {
+	function update_option( $option, $value, $autoload = null ) {
+		$GLOBALS['cdfrete_test_options'][ $option ] = $value;
+		return true;
+	}
+}
+
+if ( ! class_exists( 'WC_Cache_Helper' ) ) {
+	class WC_Cache_Helper {
+		public static function get_transient_version( $group, $refresh = false ) {
+			if ( $refresh ) {
+				$GLOBALS['cdfrete_test_transient_refreshes'][] = $group;
+			}
+			return (string) count( $GLOBALS['cdfrete_test_transient_refreshes'] ?? [] );
+		}
+	}
+}
+
+if ( ! function_exists( 'wc_get_weight' ) ) {
+	function wc_get_weight( $weight, $to_unit, $from_unit = '' ) {
+		$weight    = (float) $weight;
+		$from_unit = $from_unit ?: get_option( 'woocommerce_weight_unit' );
+		$to_kg     = [ 'g' => 0.001, 'lbs' => 0.453592, 'oz' => 0.0283495 ];
+
+		// The plugin only ever converts to kg, so that is the only target imitated.
+		if ( $from_unit !== $to_unit ) {
+			$weight *= $to_kg[ $from_unit ] ?? 1;
+		}
+
+		return ( $weight < 0 ) ? 0 : $weight;
+	}
+}
+
+if ( ! function_exists( 'wc_get_dimension' ) ) {
+	function wc_get_dimension( $dimension, $to_unit, $from_unit = '' ) {
+		$from_unit = $from_unit ?: get_option( 'woocommerce_dimension_unit' );
+		$to_cm     = [ 'in' => 2.54, 'm' => 100, 'mm' => 0.1, 'yd' => 91.44 ];
+
+		// The plugin only ever converts to cm, so that is the only target imitated.
+		if ( $from_unit !== $to_unit ) {
+			$dimension *= $to_cm[ $from_unit ] ?? 1;
+		}
+
+		return ( $dimension < 0 ) ? 0 : $dimension;
+	}
+}

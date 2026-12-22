@@ -170,31 +170,16 @@ class Cdfrete_Frontend_Calculator {
 		// Empty is allowed: the service then quotes from the pickup address of the account.
 		$from = Cdfrete_Shipping_Method::store_origin_postcode();
 
-		$default_height = (float) str_replace( ',', '.', $settings['default_height'] ?? '2' );
-		$default_width  = (float) str_replace( ',', '.', $settings['default_width'] ?? '11' );
-		$default_length = (float) str_replace( ',', '.', $settings['default_length'] ?? '16' );
-		$default_weight = (float) str_replace( ',', '.', $settings['default_weight'] ?? '0.3' );
-
-		$height = (float) $product->get_height() ?: $default_height;
-		$width  = (float) $product->get_width()  ?: $default_width;
-		$length = (float) $product->get_length() ?: $default_length;
-		$weight = (float) $product->get_weight() ?: $default_weight;
-
-		$volumes = [ [
-			'quantity' => $quantity,
-			'width'    => $width,
-			'height'   => $height,
-			'length'   => $length,
-			'weight'   => $weight,
-		] ];
+		$volume  = Cdfrete_Volumes::from_product( $product, $quantity, $settings );
+		$volumes = [ $volume ];
 
 		Cdfrete_API_Client::log( 'debug', sprintf(
 			'[CALC] Dimensões - Produto: %s, H: %.2f, W: %.2f, L: %.2f, Peso: %.2fkg',
 			$product->get_name(),
-			$height,
-			$width,
-			$length,
-			$weight
+			$volume['height'],
+			$volume['width'],
+			$volume['length'],
+			$volume['weight']
 		) );
 
 		$cargo_type = Cdfrete_Product_Fields::get_cargo_type( (int) $product_id );

@@ -10,8 +10,11 @@ class Cdfrete_Cache {
 	/**
 	 * Cache version - increment this when data structure changes.
 	 * This ensures old cached data without new fields (like carrier_logo) is invalidated.
+	 * Also when the way a request field is computed changes, as with the unit conversion.
 	 */
-	private const VERSION = 3;
+	private const VERSION = 4;
+
+	private const RATES_VERSION_OPTION = 'cdfrete_rates_version';
 
 	/**
 	 * Generate a cache key from shipping parameters.
@@ -84,6 +87,21 @@ class Cdfrete_Cache {
 				'_transient_timeout_' . self::PREFIX . '%'
 			)
 		);
+	}
+
+	/**
+	 * Drop the rates WooCommerce keeps in customer sessions, once per plugin version.
+	 *
+	 * `VERSION` does not reach them: see `Cdfrete_Shipping_Method::flush_shipping_rate_cache()`.
+	 * Called on load because a plugin update does not fire the activation hook.
+	 */
+	public static function expire_session_rates_once( string $plugin_version ): void {
+		if ( get_option( self::RATES_VERSION_OPTION ) === $plugin_version ) {
+			return;
+		}
+
+		WC_Cache_Helper::get_transient_version( 'shipping', true );
+		update_option( self::RATES_VERSION_OPTION, $plugin_version );
 	}
 
 	/**
