@@ -15,6 +15,7 @@ class Cdfrete_Loader {
 
 		self::load_files();
 		self::register_hooks();
+		Cdfrete_Cache::expire_session_rates_once( CDFRETE_VERSION );
 	}
 
 	private static function load_files(): void {

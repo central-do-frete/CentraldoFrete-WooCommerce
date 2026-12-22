@@ -66,6 +66,24 @@ if ( ! function_exists( 'get_option' ) ) {
 	}
 }
 
+if ( ! function_exists( 'update_option' ) ) {
+	function update_option( $option, $value, $autoload = null ) {
+		$GLOBALS['cdfrete_test_options'][ $option ] = $value;
+		return true;
+	}
+}
+
+if ( ! class_exists( 'WC_Cache_Helper' ) ) {
+	class WC_Cache_Helper {
+		public static function get_transient_version( $group, $refresh = false ) {
+			if ( $refresh ) {
+				$GLOBALS['cdfrete_test_transient_refreshes'][] = $group;
+			}
+			return (string) count( $GLOBALS['cdfrete_test_transient_refreshes'] ?? [] );
+		}
+	}
+}
+
 if ( ! function_exists( 'wc_get_weight' ) ) {
 	function wc_get_weight( $weight, $to_unit, $from_unit = '' ) {
 		$weight    = (float) $weight;

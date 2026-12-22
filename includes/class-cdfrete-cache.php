@@ -14,6 +14,8 @@ class Cdfrete_Cache {
 	 */
 	private const VERSION = 4;
 
+	private const RATES_VERSION_OPTION = 'cdfrete_rates_version';
+
 	/**
 	 * Generate a cache key from shipping parameters.
 	 *
@@ -85,6 +87,15 @@ class Cdfrete_Cache {
 				'_transient_timeout_' . self::PREFIX . '%'
 			)
 		);
+	}
+
+	public static function expire_session_rates_once( string $plugin_version ): void {
+		if ( get_option( self::RATES_VERSION_OPTION ) === $plugin_version ) {
+			return;
+		}
+
+		WC_Cache_Helper::get_transient_version( 'shipping', true );
+		update_option( self::RATES_VERSION_OPTION, $plugin_version );
 	}
 
 	/**
