@@ -48,7 +48,7 @@ class Cdfrete_API_Client {
 		];
 
 		foreach ( $versions as $name => $version ) {
-			if ( preg_match( '/^[A-Za-z0-9.+_-]{1,32}\z/', $version ) ) {
+			if ( preg_match( '/^[0-9][A-Za-z0-9.+_-]{0,31}\z/', $version ) ) {
 				$headers[ $name ] = $version;
 			}
 		}

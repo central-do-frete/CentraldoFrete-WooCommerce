@@ -47,7 +47,7 @@ class RequestHeadersTest extends TestCase {
 	 * line break in it would break the request the quote travels on.
 	 */
 	public function test_a_malformed_version_is_left_out(): void {
-		foreach ( [ "6.8\r\nX-Injected: 1", "6.8\n", '6.8 (hidden)', str_repeat( '9', 33 ) ] as $value ) {
+		foreach ( [ "6.8\r\nX-Injected: 1", "6.8\n", '6.8 (hidden)', 'hidden', '-', '...', str_repeat( '9', 33 ) ] as $value ) {
 			$headers = Cdfrete_API_Client::build_headers( 'token', '3.3.0', $value, '10.1.0' );
 
 			$this->assertArrayNotHasKey( 'X-CDF-WP-Version', $headers, var_export( $value, true ) );
