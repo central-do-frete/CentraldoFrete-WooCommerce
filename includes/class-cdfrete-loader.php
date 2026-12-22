@@ -21,6 +21,7 @@ class Cdfrete_Loader {
 		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-cache.php';
 		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-api-client.php';
 		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-shipping-class-rule.php';
+		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-volumes.php';
 		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-shipping-method.php';
 		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-product-fields.php';
 		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-frontend-calculator.php';

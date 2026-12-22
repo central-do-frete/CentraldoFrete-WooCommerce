@@ -90,6 +90,25 @@ class CacheKeyTest extends TestCase {
 		);
 	}
 
+	/** Quotes cached before the unit conversion were priced on unconverted measures. */
+	public function test_entries_from_before_the_unit_conversion_are_not_read(): void {
+		$data = [
+			'v'           => 4,
+			'account'     => self::ACCOUNT_A,
+			'from'        => '09531190',
+			'to'          => '30240440',
+			'volumes'     => self::VOLUMES,
+			'cargo_types' => [ 13 ],
+			'invoice'     => 199.90,
+			'recipient'   => null,
+		];
+
+		$this->assertSame(
+			'cdfrete_quote_' . md5( json_encode( $data ) ),
+			$this->key( self::ACCOUNT_A, '09531190' )
+		);
+	}
+
 	public function test_every_key_carries_the_plugin_prefix(): void {
 		$this->assertStringStartsWith( 'cdfrete_quote_', $this->key( self::ACCOUNT_A, '' ) );
 	}

@@ -771,18 +771,20 @@ class Cdfrete_Shipping_Method extends WC_Shipping_Method {
 		$cargo_types = [];
 		$invoice     = 0.0;
 
-		$default_height     = $this->fix_decimal( $this->get_option( 'default_height', '2' ) );
-		$default_width      = $this->fix_decimal( $this->get_option( 'default_width', '11' ) );
-		$default_length     = $this->fix_decimal( $this->get_option( 'default_length', '16' ) );
-		$default_weight     = $this->fix_decimal( $this->get_option( 'default_weight', '0.3' ) );
+		$default_settings   = [
+			'default_height' => $this->get_option( 'default_height', '2' ),
+			'default_width'  => $this->get_option( 'default_width', '11' ),
+			'default_length' => $this->get_option( 'default_length', '16' ),
+			'default_weight' => $this->get_option( 'default_weight', '0.3' ),
+		];
 		$default_cargo_type = $this->get_option( 'default_cargo_type', '' );
 
 		Cdfrete_API_Client::log( 'debug', sprintf(
 			'[SHIP] Dimensões padrão - H: %.2f, W: %.2f, L: %.2f, Peso: %.2fkg, Carga: %s',
-			$default_height,
-			$default_width,
-			$default_length,
-			$default_weight,
+			$this->fix_decimal( $default_settings['default_height'] ),
+			$this->fix_decimal( $default_settings['default_width'] ),
+			$this->fix_decimal( $default_settings['default_length'] ),
+			$this->fix_decimal( $default_settings['default_weight'] ),
 			$default_cargo_type ?: 'N/A'
 		) );
 
@@ -790,18 +792,8 @@ class Cdfrete_Shipping_Method extends WC_Shipping_Method {
 			$product = $item['data'];
 			$qty     = (int) $item['quantity'];
 
-			$height = (float) $product->get_height() ?: $default_height;
-			$width  = (float) $product->get_width()  ?: $default_width;
-			$length = (float) $product->get_length() ?: $default_length;
-			$weight = (float) $product->get_weight() ?: $default_weight;
-
-			$volumes[] = [
-				'quantity' => $qty,
-				'width'    => $width,
-				'height'   => $height,
-				'length'   => $length,
-				'weight'   => $weight,
-			];
+			$volume    = Cdfrete_Volumes::from_product( $product, $qty, $default_settings );
+			$volumes[] = $volume;
 
 			$product_id = $product->get_id();
 			$cargo_type = Cdfrete_Product_Fields::get_cargo_type( (int) $product_id );
@@ -819,10 +811,10 @@ class Cdfrete_Shipping_Method extends WC_Shipping_Method {
 				$product_id,
 				$product->get_name(),
 				$qty,
-				$height,
-				$width,
-				$length,
-				$weight,
+				$volume['height'],
+				$volume['width'],
+				$volume['length'],
+				$volume['weight'],
 				$cargo_type ?: 'padrão',
 				(float) $product->get_price()
 			) );

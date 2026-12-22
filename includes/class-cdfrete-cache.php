@@ -10,8 +10,9 @@ class Cdfrete_Cache {
 	/**
 	 * Cache version - increment this when data structure changes.
 	 * This ensures old cached data without new fields (like carrier_logo) is invalidated.
+	 * Also when the way a request field is computed changes, as with the unit conversion.
 	 */
-	private const VERSION = 3;
+	private const VERSION = 4;
 
 	/**
 	 * Generate a cache key from shipping parameters.
