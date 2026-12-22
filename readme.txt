@@ -42,7 +42,7 @@ Data sent on each quote:
 * Cargo type configured on the products
 * Recipient name and CPF or CNPJ (Brazilian tax IDs), **only when** those fields exist in the store checkout (for example through Brazilian extra checkout field plugins) and are filled in. They are used for more accurate quotes and can be avoided, see the FAQ.
 
-Data sent with every request, including the token check and the cargo type list:
+Data sent with every request, including the one that loads the cargo type list:
 
 * Your account access token, for authentication
 * The versions of this plugin, of WordPress and of WooCommerce, so Central do Frete knows which releases stores are running
