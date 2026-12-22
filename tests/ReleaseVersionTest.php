@@ -56,6 +56,29 @@ class ReleaseVersionTest extends TestCase {
 		cdfrete_release_version( $this->plugin( $header, $constant ), $this->readme( $stable ), $tag );
 	}
 
+	public function test_publishes_a_version_the_directory_does_not_have() {
+		$this->assertNull( cdfrete_assert_unpublished( '3.4.0', '404' ) );
+	}
+
+	public function answers_that_do_not_prove_the_version_is_free() {
+		return [
+			'already published' => [ '200' ],
+			'directory down'    => [ '503' ],
+			'no answer at all'  => [ '000' ],
+			'redirected'        => [ '301' ],
+			'empty'             => [ '' ],
+		];
+	}
+
+	/**
+	 * @dataProvider answers_that_do_not_prove_the_version_is_free
+	 */
+	public function test_stops_the_release_unless_the_directory_says_not_found( $status ) {
+		$this->expectException( RuntimeException::class );
+
+		cdfrete_assert_unpublished( '3.4.0', $status );
+	}
+
 	public function test_the_repository_itself_is_releasable() {
 		$root = dirname( __DIR__ );
 

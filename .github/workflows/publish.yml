@@ -36,9 +36,9 @@ jobs:
           version="$(php .github/release-version.php "$tag")"
           echo "VERSION=$version" >> "$GITHUB_ENV"
           # The deploy action skips a published version and still succeeds. A tag must not.
-          if [ -n "$tag" ] && curl -sfo /dev/null "https://plugins.svn.wordpress.org/$SLUG/tags/$version/"; then
-            echo "::error::$version is already published. Release a new version instead."
-            exit 1
+          if [ -n "$tag" ]; then
+            status="$(curl -s -o /dev/null -w '%{http_code}' "https://plugins.svn.wordpress.org/$SLUG/tags/$version/" || true)"
+            php .github/release-version.php "$tag" "$status" > /dev/null
           fi
 
       # The action refuses to start without credentials, and a dry run never uses them.

@@ -2,7 +2,10 @@
 /**
  * Prints the version the repository would release, or fails saying why it cannot name one.
  *
- *     php .github/release-version.php [git-tag]
+ *     php .github/release-version.php [git-tag] [http-status]
+ *
+ * The status is what the directory answered for that version's tag directory. Given one, it
+ * also fails unless the version is still free.
  */
 
 /**
@@ -39,15 +42,37 @@ function cdfrete_release_version( $plugin_source, $readme_source, $tag = '' ) {
 	return $versions[0];
 }
 
+/**
+ * Only "not found" proves the directory does not have the version. The deploy action skips a
+ * published version and still succeeds, so anything else has to stop the release here.
+ *
+ * @throws RuntimeException Unless the status is 404.
+ */
+function cdfrete_assert_unpublished( $version, $status ) {
+	if ( '200' === $status ) {
+		throw new RuntimeException( $version . ' is already published. Release a new version instead.' );
+	}
+
+	if ( '404' !== $status ) {
+		throw new RuntimeException( 'Could not tell whether ' . $version . ' is already published (HTTP "' . $status . '"). Run the job again.' );
+	}
+}
+
 if ( isset( $argv[0] ) && realpath( $argv[0] ) === __FILE__ ) {
 	$root = dirname( __DIR__ );
 
 	try {
-		echo cdfrete_release_version(
+		$version = cdfrete_release_version(
 			file_get_contents( $root . '/woo-central-do-frete.php' ),
 			file_get_contents( $root . '/readme.txt' ),
 			isset( $argv[1] ) ? $argv[1] : ''
-		), PHP_EOL;
+		);
+
+		if ( isset( $argv[2] ) ) {
+			cdfrete_assert_unpublished( $version, $argv[2] );
+		}
+
+		echo $version, PHP_EOL;
 	} catch ( RuntimeException $e ) {
 		fwrite( STDERR, '::error::' . $e->getMessage() . PHP_EOL );
 		exit( 1 );
