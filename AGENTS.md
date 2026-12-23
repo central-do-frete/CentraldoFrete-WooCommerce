@@ -6,7 +6,9 @@ This file is the project's committed home for project-intrinsic agent knowledge:
 
 ## Tests
 
-`composer test` (phpunit 9). The tests never load WordPress or WooCommerce: `tests/bootstrap.php`
+`composer test` (phpunit 9) and `composer lint` (`phpcs.xml.dist`). `composer.json` pins the
+platform to PHP 7.4 so the lock installs on the oldest supported version.
+The tests never load WordPress or WooCommerce: `tests/bootstrap.php`
 pulls in the files under test plus `tests/wp-stubs.php`, which holds the handful of WordPress
 symbols they touch and a bare `WC_Shipping_Method` that exists only so the shipping method file
 can be loaded.
@@ -19,9 +21,11 @@ The plugin ships through Subversion at `https://plugins.svn.wordpress.org/centra
 not through GitHub. The public page renders `tags/<Stable tag>/readme.txt`; trunk is read only
 for its `Stable tag` line, so a readme fix has to land in the tag directory too - editing trunk
 alone changes nothing. The directory picks changes up within minutes.
-A release is: bump the version in `woo-central-do-frete.php` (header and `CDFRETE_VERSION`) and
-`Stable tag` in `readme.txt`, copy the distributed files into `trunk`, commit, then
-`svn cp ^/trunk ^/tags/<version>`. `.gitattributes` lists what is development-only and stays out.
+The release steps are in `README.md`, section "Publicação"; pushing the tag publishes for real.
+`.github/workflows/publish.yml` copies the `git archive` export into `trunk`, `.wordpress-org/`
+into `assets/`, and creates `tags/<version>`; a manual run of it is a dry run. It never rewrites
+a published version, so a readme fix to one is still a manual Subversion commit.
+`.gitattributes` lists what is development-only and stays out.
 
 ## Sharp edges
 

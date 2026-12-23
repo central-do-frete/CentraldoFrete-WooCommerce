@@ -1125,7 +1125,7 @@ class Cdfrete_Shipping_Method extends WC_Shipping_Method {
 
 				// If they're the same service, return just one.
 				// Use == instead of === to handle int/string type differences.
-				if ( $cheapest['id'] == $fastest['id'] ) {
+				if ( $cheapest['id'] == $fastest['id'] ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- the id may be int or string.
 					Cdfrete_API_Client::log( 'debug', '[SHIP] economic_express - Mesma opção (mais barata = mais rápida)' );
 					return [ $cheapest ];
 				}

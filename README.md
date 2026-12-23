@@ -138,9 +138,7 @@ que é irmã de `trunk/` e `tags/`, não a pasta `assets/` que existe dentro do 
 ├── icon.svg              # versão vetorial
 ├── banner-772x250.png    # cabeçalho da ficha
 ├── banner-1544x500.png   # cabeçalho em alta densidade
-├── screenshot-1.png      # conexão e exibição
-├── screenshot-2.png      # restrição por classe de entrega
-└── screenshot-3.png      # calculador na página do produto
+└── screenshot-N.png      # screenshots, numeradas na ordem das legendas
 ```
 
 As legendas das screenshots vivem na seção `== Screenshots ==` do `readme.txt`, na ordem
@@ -172,11 +170,12 @@ Os logs incluem:
 ## Testes
 
 Os testes rodam em PHPUnit sem carregar o WordPress nem o WooCommerce.
-Além da regra de classe de entrega, cobrem os cabeçalhos enviados à API, a origem das cotações, a chave de cache, o estado derivado do CEP, a instância que responde por cada área de entrega e as mensagens mostradas quando não há cotação.
+Além da regra de classe de entrega, cobrem os cabeçalhos enviados à API, a origem das cotações, a chave de cache, o estado derivado do CEP, a instância que responde por cada área de entrega, as mensagens mostradas quando não há cotação, a conferência de versão antes de publicar e a lista de arquivos distribuídos.
 
 ```bash
 composer install
 composer test
+composer lint   # padrão de código do WordPress (phpcs.xml.dist)
 ```
 
 Sem PHP na máquina, dá para rodar em container:
@@ -185,6 +184,19 @@ Sem PHP na máquina, dá para rodar em container:
 docker run --rm -v "$PWD":/app -w /app composer:2 install
 docker run --rm -v "$PWD":/app -w /app php:7.4-fpm-alpine php vendor/bin/phpunit
 ```
+
+## Publicação
+
+Suba a versão no cabeçalho e em `CDFRETE_VERSION` (`woo-central-do-frete.php`) e o
+`Stable tag` do `readme.txt`, faça o merge e envie uma tag git com o mesmo número, sem `v`
+(`git tag 3.4.0 && git push origin 3.4.0`). O workflow **Publish to WordPress.org** roda os
+testes e o padrão de código, confere que os quatro números batem e que a versão ainda não existe
+no diretório, e publica no SVN. A tag de uma versão já publicada falha: suba um número novo.
+
+- Precisa do segredo `SVN_PASSWORD` no repositório: a senha de SVN da conta `centraldofrete`,
+  gerada no perfil do WordPress.org. Se outra conta publicar, defina a variável `SVN_USERNAME`.
+- Para ensaiar sem publicar, rode o workflow à mão em **Actions > Publish to WordPress.org >
+  Run workflow**. A execução manual nunca faz commit no SVN.
 
 ## Changelog
 
