@@ -19,11 +19,41 @@ class Cdfrete_API_Client {
 	 * Build request headers.
 	 */
 	private function headers(): array {
-		return [
-			'Authorization' => $this->token,
+		return self::build_headers(
+			$this->token,
+			defined( 'CDFRETE_VERSION' ) ? (string) CDFRETE_VERSION : '',
+			(string) get_bloginfo( 'version' ),
+			defined( 'WC_VERSION' ) ? (string) WC_VERSION : ''
+		);
+	}
+
+	/**
+	 * The headers of every request, free of WordPress calls so they can be tested on their own.
+	 *
+	 * The service reads the three version headers under these exact names. A version that is
+	 * empty or does not look like one is left out: the WordPress version is a global other code
+	 * can overwrite, and a line break in a header value would break the request itself.
+	 */
+	public static function build_headers( string $token, string $plugin_version, string $wp_version, string $wc_version ): array {
+		$headers = [
+			'Authorization' => $token,
 			'Content-Type'  => 'application/json',
 			'source'        => 'WORDPRESS',
 		];
+
+		$versions = [
+			'X-CDF-Plugin-Version' => $plugin_version,
+			'X-CDF-WP-Version'     => $wp_version,
+			'X-CDF-WC-Version'     => $wc_version,
+		];
+
+		foreach ( $versions as $name => $version ) {
+			if ( preg_match( '/^[0-9][A-Za-z0-9.+_-]{0,31}\z/', $version ) ) {
+				$headers[ $name ] = $version;
+			}
+		}
+
+		return $headers;
 	}
 
 	/**

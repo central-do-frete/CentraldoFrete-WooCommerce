@@ -170,7 +170,7 @@ Os logs incluem:
 ## Testes
 
 Os testes rodam em PHPUnit sem carregar o WordPress nem o WooCommerce.
-Além da regra de classe de entrega, cobrem a origem das cotações, a chave de cache, o estado derivado do CEP, a instância que responde por cada área de entrega, as mensagens mostradas quando não há cotação, a conferência de versão antes de publicar e a lista de arquivos distribuídos.
+Além da regra de classe de entrega, cobrem os cabeçalhos enviados à API, a origem das cotações, a chave de cache, o estado derivado do CEP, a instância que responde por cada área de entrega, as mensagens mostradas quando não há cotação, a conferência de versão antes de publicar e a lista de arquivos distribuídos.
 
 ```bash
 composer install
