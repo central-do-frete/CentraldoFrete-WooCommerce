@@ -16,6 +16,12 @@ if ( ! function_exists( 'wp_json_encode' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_bloginfo' ) ) {
+	function get_bloginfo( $show = '' ) {
+		return 'version' === $show ? ( $GLOBALS['wp_version'] ?? '' ) : '';
+	}
+}
+
 /**
  * With no translation loaded WordPress hands the string straight back, which is the contract
  * the shopper-facing copy is read under here: the tests assert what the messages say, in the
