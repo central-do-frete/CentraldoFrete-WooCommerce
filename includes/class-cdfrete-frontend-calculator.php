@@ -324,7 +324,7 @@ class Cdfrete_Frontend_Calculator {
 			$response['_debug'] = [
 				'elapsed_ms'        => $elapsed,
 				'show_carrier_logo' => $show_carrier_logo,
-				'raw_services'      => array_map( function( $s ) {
+				'raw_services'      => array_map( function ( $s ) {
 					return [
 						'carrier'      => $s['shipping_carrier'] ?? '',
 						'carrier_logo' => $s['carrier_logo'] ?? '(empty)',
@@ -635,7 +635,7 @@ class Cdfrete_Frontend_Calculator {
 				) );
 
 				// Use == instead of === to handle int/string type differences.
-				if ( $cheapest['id'] == $fastest['id'] ) {
+				if ( $cheapest['id'] == $fastest['id'] ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- the id may be int or string.
 					Cdfrete_API_Client::log( 'debug', '[CALC] economic_express - Mesma opção (mais barata = mais rápida)' );
 					return [ $cheapest ];
 				}
