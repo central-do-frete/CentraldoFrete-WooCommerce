@@ -371,7 +371,7 @@ class Cdfrete_API_Client {
 			if ( $logger ) {
 				$logger->log( $level, $message, [ 'source' => 'central-do-frete' ] );
 			}
-		} catch ( \Exception $e ) {
+		} catch ( \Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- logging must never break a quote.
 			// Silently fail if logging is not available.
 		}
 	}
