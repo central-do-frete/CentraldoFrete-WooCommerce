@@ -15,12 +15,14 @@ class Cdfrete_Loader {
 
 		self::load_files();
 		self::register_hooks();
+		Cdfrete_Cache::expire_session_rates_once( CDFRETE_VERSION );
 	}
 
 	private static function load_files(): void {
 		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-cache.php';
 		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-api-client.php';
 		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-shipping-class-rule.php';
+		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-volumes.php';
 		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-shipping-method.php';
 		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-product-fields.php';
 		require_once CDFRETE_PLUGIN_DIR . 'includes/class-cdfrete-frontend-calculator.php';
